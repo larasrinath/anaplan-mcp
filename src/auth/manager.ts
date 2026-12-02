@@ -65,7 +65,8 @@ export class AuthManager {
         "Remote HTTP mode requires ANAPLAN_CLIENT_ID so each session can authenticate with Anaplan OAuth."
       );
     }
-    return new AuthManager(new OAuthProvider(clientId), "oauth");
+    const initialRefreshToken = process.env.ANAPLAN_REFRESH_TOKEN || undefined;
+  return new AuthManager(new OAuthProvider(clientId, undefined, undefined, initialRefreshToken), "oauth");
   }
 
   getProviderType(): string {

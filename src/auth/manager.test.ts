@@ -94,6 +94,27 @@ describe("AuthManager", () => {
     expect(manager.getProviderType()).toBe("oauth");
   });
 
+  it("uses ANAPLAN_REFRESH_TOKEN in remote HTTP mode", async () => {
+    process.env.ANAPLAN_CLIENT_ID = "cid";
+    process.env.ANAPLAN_REFRESH_TOKEN = "stored-refresh";
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        access_token: "bearer-token",
+        token_type: "Bearer",
+        expires_in: 2100,
+        refresh_token: "new-refresh",
+      }),
+    } as Response);
+
+    const manager = AuthManager.fromRemoteHttpEnv();
+    const headers = await manager.getAuthHeaders();
+
+    expect(headers.Authorization).toBe("Bearer bearer-token");
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
   it("throws when remote HTTP auth is missing ANAPLAN_CLIENT_ID", () => {
     expect(() => AuthManager.fromRemoteHttpEnv()).toThrow("Remote HTTP mode requires ANAPLAN_CLIENT_ID");
   });
