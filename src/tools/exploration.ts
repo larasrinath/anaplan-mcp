@@ -78,6 +78,7 @@ function enrichLineItems(items: any[]) {
     ...item,
     formulaDisplay: tableCell(item.formula),
     formatDisplay: tableCell(item.format ?? item.formatMetadata?.dataType),
+    summaryDisplay: tableCell(item.summary),
     versionDisplay: tableCell(item.version?.name ?? item.version?.id ?? item.version),
     appliesToDisplay: tableCell(lineItemAppliesTo(item)),
     notesDisplay: tableCell(item.notes),
@@ -240,7 +241,7 @@ export function registerExplorationTools(server: McpServer, apis: ExplorationApi
     return { content: [{ type: "text", text: JSON.stringify(response, null, 2) }] };
   });
 
-  server.tool("show_lineitems", "List line items in a module. Line item IDs are needed for write_cells. Use includeAll=true for formulas, formats, and dimensions.", {
+  server.tool("show_lineitems", "List line items in a module. Line item IDs are needed for write_cells. Use includeAll=true for formulas, formats, summary method, and dimensions.", {
     workspaceId: z.string().describe("Anaplan workspace ID or name"),
     modelId: z.string().describe("Anaplan model ID or name"),
     moduleId: z.string().describe("Anaplan module ID or name"),
@@ -257,6 +258,7 @@ export function registerExplorationTools(server: McpServer, apis: ExplorationApi
           { header: "Name", key: "name" },
           { header: "Formula", key: "formulaDisplay" },
           { header: "Format", key: "formatDisplay" },
+          { header: "Summary", key: "summaryDisplay" },
           { header: "Applies To", key: "appliesToDisplay" },
           { header: "Version", key: "versionDisplay" },
           { header: "Notes", key: "notesDisplay" },
@@ -532,6 +534,7 @@ export function registerExplorationTools(server: McpServer, apis: ExplorationApi
         { header: "Module", key: "moduleName" },
         { header: "Formula", key: "formulaDisplay" },
         { header: "Format", key: "formatDisplay" },
+        { header: "Summary", key: "summaryDisplay" },
         { header: "Applies To", key: "appliesToDisplay" },
         { header: "Version", key: "versionDisplay" },
         { header: "Notes", key: "notesDisplay" },
