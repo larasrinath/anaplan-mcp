@@ -171,4 +171,19 @@ describe("exploration across discovery boundaries", () => {
       expect(advertised.has(suggested), `Suggested tool ${suggested} must be available`).toBe(true);
     }
   });
+  it("shows line item summary method in includeAll output", async () => {
+    const moduleId = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
+    routes.set(`${modelPath}/modules/${moduleId}/lineItems?includeAll=true`, {
+      body: { items: [{ id: "line-item-1", name: "Revenue", summary: "Sum", format: "NUMBER" }] },
+    });
+
+    const result = await call("show_lineitems", { workspaceId, modelId, moduleId, includeAll: true });
+
+    expect(result.isError).not.toBe(true);
+    expect(result.text).toContain("Summary");
+    expect(result.text).toContain("Revenue");
+    expect(result.text).toContain("| Summary | Sum |");
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
 });
